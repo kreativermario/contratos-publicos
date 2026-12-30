@@ -1,8 +1,8 @@
 # Context is ./api ; the shared core package arrives as a named build context.
 #   docker compose build api
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM python:3.13-alpine@sha256:bf12ecc0bea3f171d55145dd02c78b5eeb09f30ee2ac9cc2b4c9e4e8f5e30741 AS build
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b AS build
 COPY --from=uv /uv /bin/uv
 WORKDIR /src
 ENV UV_LINK_MODE=copy \
@@ -15,7 +15,7 @@ RUN uv venv /venv \
  && VIRTUAL_ENV=/venv uv pip install --require-hashes -r api/requirements.txt \
  && VIRTUAL_ENV=/venv uv pip install --no-deps --no-build-isolation ./core ./api
 
-FROM python:3.13-alpine@sha256:bf12ecc0bea3f171d55145dd02c78b5eeb09f30ee2ac9cc2b4c9e4e8f5e30741
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 RUN adduser -D -u 10001 -h /home/app app
 COPY --from=build /venv /venv
 ENV PATH="/venv/bin:$PATH" \
